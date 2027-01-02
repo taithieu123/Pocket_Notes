@@ -193,7 +193,21 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             IconButton(icon: Icon(_pinned ? Icons.push_pin : Icons.push_pin_outlined), onPressed: () { setState(() => _pinned = !_pinned); if (!_isNew) _save(); }),
             IconButton(icon: const Icon(Icons.alarm), onPressed: _pickReminder),
             if (!_isNew) ...[
-              IconButton(icon: const Icon(Icons.share), onPressed: () => Share.share([_title.text, _body.text, ..._checks.map((c) => '${c['isChecked'] == true ? "[x]" : "[ ]"} ${c['text']}')].where((e) => e.trim().isNotEmpty).join('\n'))),
+              Builder(
+                builder: (btnCtx) => IconButton(
+                  icon: const Icon(Icons.share),
+                  onPressed: () {
+                    final box = btnCtx.findRenderObject() as RenderBox?;
+                    final origin = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+                    Share.share(
+                      [_title.text, _body.text, ..._checks.map((c) => '${c['isChecked'] == true ? "[x]" : "[ ]"} ${c['text']}')]
+                          .where((e) => e.trim().isNotEmpty)
+                          .join('\n'),
+                      sharePositionOrigin: origin,
+                    );
+                  },
+                ),
+              ),
               IconButton(
                 icon: Icon(Icons.delete_outline, color: cs.error),
                 onPressed: () async {
