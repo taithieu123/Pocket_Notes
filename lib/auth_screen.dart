@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_service.dart';
@@ -86,7 +87,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     },
                     child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(_reg ? 'Đăng ký' : 'Đăng nhập'),
                   ),
-                  if (!_reg) OutlinedButton.icon(onPressed: _busy ? null : () => _go(FirebaseService.instance.signInGoogle), icon: const Icon(Icons.account_circle_outlined), label: const Text('Đăng nhập Google')),
+                  if (!_reg && defaultTargetPlatform != TargetPlatform.iOS)
+                    OutlinedButton.icon(onPressed: _busy ? null : () => _go(FirebaseService.instance.signInGoogle), icon: const Icon(Icons.account_circle_outlined), label: const Text('Đăng nhập Google')),
                   TextButton(onPressed: () => setState(() { _reg = !_reg; _err = null; }), child: Text(_reg ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký')),
                 ],
               ),
