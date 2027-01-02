@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'firebase_service.dart';
 import 'note_editor.dart';
 
@@ -248,18 +250,37 @@ class _HomeScreenState extends State<HomeScreen> {
     ]);
   }
 
-  Widget _settingsTab() => ListView(padding: const EdgeInsets.all(12), children: [
-        Card.outlined(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.person)), title: Text(widget.user.displayName ?? widget.user.email ?? 'Người dùng'), subtitle: Text(widget.user.email ?? ''))),
-        Card.outlined(child: SwitchListTile(secondary: const Icon(Icons.dark_mode_outlined), title: const Text('Chế độ tối'), value: widget.isDark, onChanged: widget.onSetDark)),
-        Card.outlined(child: ListTile(leading: const Icon(Icons.cloud_done_outlined), title: const Text('Đồng bộ Firebase'), subtitle: Text('${_nbs.length} sổ tay · ${_notes.length} ghi chú'))),
-        Card.outlined(
-          child: ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Đăng xuất'),
-            onTap: () async {
-              if (await _confirm('Đăng xuất?', 'Đăng xuất')) await _fb.signOut();
-            },
-          ),
+  Widget _settingsTab() {
+    final errColor = Theme.of(context).colorScheme.error;
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      Card.outlined(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.person)), title: Text(widget.user.displayName ?? widget.user.email ?? 'Người dùng'), subtitle: Text(widget.user.email ?? ''))),
+      Card.outlined(child: SwitchListTile(secondary: const Icon(Icons.dark_mode_outlined), title: const Text('Chế độ tối'), value: widget.isDark, onChanged: widget.onSetDark)),
+      Card.outlined(child: ListTile(leading: const Icon(Icons.cloud_done_outlined), title: const Text('Đồng bộ Firebase'), subtitle: Text('${_nbs.length} sổ tay · ${_notes.length} ghi chú'))),
+      Card.outlined(
+        child: ListTile(
+          leading: const Icon(Icons.logout),
+          title: const Text('Đăng xuất'),
+          onTap: () async {
+            if (await _confirm('Đăng xuất?', 'Đăng xuất')) await _fb.signOut();
+          },
         ),
-      ]);
+      ),
+      Card.outlined(
+        child: ListTile(
+          leading: Icon(Icons.delete_forever_outlined, color: errColor),
+          title: Text('Xóa tài khoản', style: TextStyle(color: errColor)),
+          subtitle: const Text('Xóa vĩnh viễn tài khoản và toàn bộ ghi chú'),
+          onTap: () async {
+            if (!await _confirm('Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu?', 'Xóa tài khoản')) return;
+            try {
+              await _fb.deleteAccount(widget.user);
+              await Notify.instance.cancelAll();
+            } catch (e) {
+              _toast(_fb.authMsg(e));
+            }
+          },
+        ),
+      ),
+    ]);
+  }
 }
