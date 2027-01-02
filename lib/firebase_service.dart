@@ -90,6 +90,51 @@ class FirebaseService {
     await auth.signOut();
   }
 
+  Future<void> _commitChunked(List<DocumentReference<Map<String, dynamic>>> refs) async {
+    for (var i = 0; i < refs.length; i += 400) {
+      final b = db.batch();
+      for (final r in refs.sublist(i, (i + 400).clamp(0, refs.length))) {
+        b.delete(r);
+      }
+      await b.commit();
+    }
+  }
+
+  Future<void> deleteAccount(User u) async {
+    final lastSignIn = u.metadata.lastSignInTime;
+    if (lastSignIn != null && DateTime.now().difference(lastSignIn).inMinutes >= 5) {
+      throw FirebaseAuthException(
+        code: 'requires-recent-login',
+        message: 'Vì lý do bảo mật, hãy đăng xuất rồi đăng nhập lại trước khi xóa tài khoản.',
+      );
+    }
+    final uid = u.uid;
+    final notesSnap = await _notes(uid).where('ownerId', isEqualTo: uid).limit(200).get();
+    final subRefs = <DocumentReference<Map<String, dynamic>>>[];
+    final noteRefs = <DocumentReference<Map<String, dynamic>>>[];
+    for (final n in notesSnap.docs) {
+      final checks = await _checks(uid, n.id).where('ownerId', isEqualTo: uid).limit(200).get();
+      final photos = await _photos(uid, n.id).where('ownerId', isEqualTo: uid).limit(20).get();
+      subRefs.addAll(checks.docs.map((d) => d.reference));
+      subRefs.addAll(photos.docs.map((d) => d.reference));
+      noteRefs.add(n.reference);
+    }
+    await _commitChunked(subRefs);
+    await _commitChunked(noteRefs);
+
+    final nbsSnap = await _nbs(uid).where('ownerId', isEqualTo: uid).limit(100).get();
+    final finalRefs = <DocumentReference<Map<String, dynamic>>>[
+      _profile(uid),
+      ...nbsSnap.docs.map((d) => d.reference),
+    ];
+    await _commitChunked(finalRefs);
+
+    await u.delete();
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
+  }
+
   DocumentReference<Map<String, dynamic>> _profile(String uid) => db.collection('users').doc(uid).collection('profile').doc('info');
   CollectionReference<Map<String, dynamic>> _nbs(String uid) => db.collection('users').doc(uid).collection('notebooks');
   CollectionReference<Map<String, dynamic>> _notes(String uid) => db.collection('users').doc(uid).collection('notes');
@@ -251,7 +296,7 @@ class Notify {
       _ok = true;
     } catch (_) {}
   }
-
+  
   Future<void> schedule(String id, String title, String body, String reminderIso) async {
     await cancel(id);
     final at = DateTime.tryParse(reminderIso);
@@ -259,6 +304,7 @@ class Notify {
     try {
       await init();
       await _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+      await _p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
       await _p.zonedSchedule(
         id.hashCode & 0x7fffffff,
         title.trim().isEmpty ? 'Nhắc nhở ghi chú' : title.trim(),
@@ -275,6 +321,13 @@ class Notify {
     if (!_ok) return;
     try {
       await _p.cancel(id.hashCode & 0x7fffffff);
+    } catch (_) {}
+  }
+
+  Future<void> cancelAll() async {
+    if (!_ok) return;
+    try {
+      await _p.cancelAll();
     } catch (_) {}
   }
 }
