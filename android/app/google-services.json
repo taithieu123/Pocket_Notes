@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "283325231714",
+    "project_id": "zesty-arc-lm2sj",
+    "storage_bucket": "zesty-arc-lm2sj.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283325231714:android:702dc7ce32f68d3a77d73b",
+        "android_client_info": {
+          "package_name": "com.example.so_tay_ghi_chu"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "283325231714-2ag7fq0ivlbqdbiurbo87328k5t7tamr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.so_tay_ghi_chu",
+            "certificate_hash": "732cf23ca4c085502ff14674e0caa0e223971d35"
+          }
+        },
+        {
+          "client_id": "283325231714-sguvck4gg6edoko5g5j0afo11eut5vas.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7HvcW7gRCi0B9pLDuibM93bnSRhI1p-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "283325231714-sguvck4gg6edoko5g5j0afo11eut5vas.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
