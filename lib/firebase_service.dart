@@ -292,11 +292,18 @@ class Notify {
     if (_ok) return;
     try {
       tz_data.initializeTimeZones();
-      await _p.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher'), iOS: DarwinInitializationSettings()));
+      await _p.initialize(const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ));
       _ok = true;
     } catch (_) {}
   }
-  
+
   Future<void> schedule(String id, String title, String body, String reminderIso) async {
     await cancel(id);
     final at = DateTime.tryParse(reminderIso);
